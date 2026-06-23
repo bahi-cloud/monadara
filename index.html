@@ -1,0 +1,1663 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة المناظرات الذكية | AI Debate Arena Pro</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Segoe UI', 'Tahoma', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-in': 'slideIn 0.4s ease-out',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'gradient': 'gradient 8s ease infinite',
+                    },
+                    keyframes: {
+                        slideIn: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        gradient: {
+                            '0%, 100%': { 'background-position': '0% 50%' },
+                            '50%': { 'background-position': '100% 50%' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- PyScript for Python in Browser -->
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    
+    <!-- Marked.js for Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <!-- Highlight.js for Code Highlighting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/atom-one-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #5b21b6;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --bg-dark: #0a0612;
+            --bg-card: rgba(20, 12, 40, 0.6);
+            --border-glass: rgba(255, 255, 255, 0.08);
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            background: linear-gradient(135deg, #0a0612 0%, #1a0a2e 50%, #0a0612 100%);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .glass {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        
+        .glass-strong {
+            background: rgba(15, 8, 30, 0.85);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid var(--border-glass);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa 0%, #ec4899 50%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-border {
+            position: relative;
+            background: var(--bg-card);
+            border-radius: 16px;
+        }
+        
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            padding: 1px;
+            background: linear-gradient(135deg, #7c3aed, #ec4899, #06b6d4);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb { 
+            background: linear-gradient(180deg, #7c3aed, #ec4899); 
+            border-radius: 10px; 
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { 
+            background: linear-gradient(180deg, #a78bfa, #f472b6); 
+        }
+        
+        .msg-bubble {
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed, #ec4899);
+            display: inline-block;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+        
+        .btn-glow {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .btn-glow:hover::before { width: 300px; height: 300px; }
+        
+        .provider-card {
+            transition: all 0.3s;
+        }
+        .provider-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+        }
+        .provider-card.active {
+            border-color: #7c3aed !important;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+        }
+        
+        .prose pre {
+            background: #0d1117 !important;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 12px;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+        .prose code {
+            background: rgba(124, 58, 237, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-family: 'Courier New', monospace;
+        }
+        .prose pre code {
+            background: transparent;
+            padding: 0;
+        }
+        .prose p { margin: 0.5em 0; }
+        .prose ul, .prose ol { margin: 0.5em 0; padding-right: 1.5em; }
+        .prose h1, .prose h2, .prose h3 { 
+            color: #a78bfa; 
+            margin: 0.7em 0 0.3em; 
+            font-weight: bold;
+        }
+        .prose h1 { font-size: 1.3em; }
+        .prose h2 { font-size: 1.15em; }
+        .prose h3 { font-size: 1em; }
+        .prose blockquote {
+            border-right: 3px solid #7c3aed;
+            padding-right: 12px;
+            margin: 0.5em 0;
+            color: #94a3b8;
+            font-style: italic;
+        }
+        .prose table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.5em 0;
+            font-size: 0.85em;
+        }
+        .prose th, .prose td {
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 6px 10px;
+            text-align: right;
+        }
+        .prose th {
+            background: rgba(124, 58, 237, 0.2);
+            font-weight: bold;
+        }
+        
+        .tab-active {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(236, 72, 153, 0.2));
+            border-bottom: 2px solid #7c3aed;
+        }
+        
+        input, select, textarea {
+            transition: all 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #7c3aed !important;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+        }
+        
+        @media (max-width: 1024px) {
+            .responsive-grid { grid-template-columns: 1fr !important; }
+        }
+    </style>
+</head>
+<body class="text-gray-100 overflow-hidden">
+
+    <!-- ============== Loading Screen ============== -->
+    <div id="py-loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center" style="background: #0a0612;">
+        <div class="relative w-32 h-32 mb-6">
+            <div class="absolute inset-0 rounded-full border-4 border-purple-500/30 border-t-purple-500 animate-spin"></div>
+            <div class="absolute inset-3 rounded-full border-4 border-pink-500/30 border-b-pink-500 animate-spin" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <i class="fa-solid fa-brain text-4xl gradient-text"></i>
+            </div>
+        </div>
+        <h2 class="text-2xl font-bold gradient-text mb-2">منصة المناظرات الذكية</h2>
+        <p class="text-sm text-gray-400 mb-4" id="loader-msg">جاري تهيئة بيئة Python وقواعد البيانات...</p>
+        <div class="w-64 h-1 bg-gray-800 rounded-full overflow-hidden">
+            <div id="loader-progress" class="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <!-- ============== Main App Container ============== -->
+    <div id="main-app" class="h-screen flex flex-col hidden">
+        
+        <!-- ============== Top Header Bar ============== -->
+        <header class="glass-strong px-4 lg:px-6 py-3 flex items-center justify-between border-b border-white/5 z-20">
+            <div class="flex items-center gap-3">
+                <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                    <i class="fa-solid fa-comments text-white text-lg"></i>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-gray-900 animate-pulse"></div>
+                </div>
+                <div>
+                    <h1 class="text-base lg:text-lg font-bold gradient-text">AI Debate Arena Pro</h1>
+                    <p class="text-[10px] text-gray-400 hidden sm:block">منصة متعددة الوكلاء مدعومة بـ Python & SQLite</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 glass rounded-lg">
+                    <div id="status-dot" class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></div>
+                    <span id="status-text" class="text-xs text-gray-300">جاري الفحص...</span>
+                </div>
+                <button onclick="openModal('logs-modal')" class="glass hover:bg-white/5 px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span class="hidden sm:inline">السجل</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ============== Main Grid Layout ============== -->
+        <div class="flex-1 grid responsive-grid overflow-hidden" style="grid-template-columns: 380px 1fr;">
+            
+            <!-- ============== Right Sidebar ============== -->
+            <aside class="glass-strong border-l border-white/5 flex flex-col overflow-hidden">
+                
+                <!-- Sidebar Tabs -->
+                <div class="flex border-b border-white/5 bg-black/20 overflow-x-auto custom-scroll">
+                    <button onclick="switchTab('provider')" data-tab="provider" class="tab-btn flex-1 min-w-max py-3 px-3 text-xs font-medium transition flex items-center justify-center gap-1.5 tab-active">
+                        <i class="fa-solid fa-plug"></i> المزود
+                    </button>
+                    <button onclick="switchTab('agents')" data-tab="agents" class="tab-btn flex-1 min-w-max py-3 px-3 text-xs font-medium transition flex items-center justify-center gap-1.5 text-gray-400">
+                        <i class="fa-solid fa-robot"></i> الوكلاء
+                    </button>
+                    <button onclick="switchTab('prompts')" data-tab="prompts" class="tab-btn flex-1 min-w-max py-3 px-3 text-xs font-medium transition flex items-center justify-center gap-1.5 text-gray-400">
+                        <i class="fa-solid fa-book"></i> القوالب
+                    </button>
+                    <button onclick="switchTab('files')" data-tab="files" class="tab-btn flex-1 min-w-max py-3 px-3 text-xs font-medium transition flex items-center justify-center gap-1.5 text-gray-400">
+                        <i class="fa-solid fa-file"></i> الملفات
+                    </button>
+                    <button onclick="switchTab('archive')" data-tab="archive" class="tab-btn flex-1 min-w-max py-3 px-3 text-xs font-medium transition flex items-center justify-center gap-1.5 text-gray-400">
+                        <i class="fa-solid fa-clock-rotate-left"></i> الأرشيف
+                    </button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+                    
+                    <!-- ====== Tab: Provider Settings ====== -->
+                    <div id="tab-provider" class="space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-server text-purple-400"></i>
+                                اختر مزود الخدمة
+                            </h3>
+                            <div id="providers-list" class="grid grid-cols-2 gap-2">
+                                <!-- Providers dynamically rendered -->
+                            </div>
+                        </div>
+                        
+                        <div class="glass rounded-xl p-4 space-y-3">
+                            <h4 class="text-xs font-bold text-purple-300 uppercase tracking-wider">إعدادات الاتصال</h4>
+                            
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1.5">رابط API (Base URL)</label>
+                                <input type="text" id="api-url" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" placeholder="https://api.openai.com/v1">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1.5">مفتاح API</label>
+                                <div class="relative">
+                                    <input type="password" id="api-key" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 pl-8 text-xs text-white" placeholder="sk-...">
+                                    <button onclick="toggleKeyVisibility()" class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs">
+                                        <i class="fa-solid fa-eye" id="eye-icon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1.5">اسم النموذج (Model)</label>
+                                <input type="text" id="api-model" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" placeholder="gpt-4o-mini">
+                            </div>
+                            
+                            <button onclick="testConnection()" class="w-full bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-90 text-white text-xs font-medium py-2.5 rounded-lg transition flex items-center justify-center gap-2 btn-glow">
+                                <i class="fa-solid fa-plug-circle-bolt"></i>
+                                اختبار الاتصال
+                            </button>
+                        </div>
+
+                        <div class="glass rounded-xl p-4 space-y-3">
+                            <h4 class="text-xs font-bold text-pink-300 uppercase tracking-wider">إعدادات المناظرة</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1.5">عدد الجولات</label>
+                                    <input type="number" id="rounds-count" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" value="6" min="1" max="100">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1.5">التأخير (ثانية)</label>
+                                    <input type="number" id="response-delay" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" value="1.5" min="0" step="0.5">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ====== Tab: Agents Management ====== -->
+                    <div id="tab-agents" class="hidden space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-robot text-purple-400"></i>
+                                إدارة الوكلاء
+                            </h3>
+                            <button onclick="openAgentModal()" class="bg-purple-600 hover:bg-purple-500 px-2.5 py-1 rounded text-xs flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> جديد
+                            </button>
+                        </div>
+                        
+                        <div class="glass rounded-lg p-2">
+                            <input type="text" id="agent-search" oninput="renderAgents()" placeholder="ابحث عن وكيل..." class="w-full bg-black/40 border border-white/10 rounded-md px-3 py-1.5 text-xs text-white">
+                        </div>
+                        
+                        <div id="agents-list" class="space-y-2">
+                            <!-- Agents rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- ====== Tab: Prompt Templates ====== -->
+                    <div id="tab-prompts" class="hidden space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-book text-purple-400"></i>
+                                قوالب الشخصيات الجاهزة
+                            </h3>
+                            <button onclick="openPromptModal()" class="bg-purple-600 hover:bg-purple-500 px-2.5 py-1 rounded text-xs flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> قالب
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-400">قوالب جاهزة يمكنك إضافتها كوكلاء بنقرة واحدة</p>
+                        <div id="prompts-list" class="space-y-2">
+                            <!-- Prompt templates rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- ====== Tab: Files & Documents ====== -->
+                    <div id="tab-files" class="hidden space-y-3">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-file-circle-plus text-purple-400"></i>
+                            رفع المستندات للذاكرة
+                        </h3>
+                        
+                        <label class="glass rounded-xl p-6 border-2 border-dashed border-white/10 hover:border-purple-500/50 transition cursor-pointer block text-center">
+                            <input type="file" id="file-input" accept=".pdf,.txt,.md,.json,.docx" class="hidden" onchange="handleFileUpload(event)">
+                            <i class="fa-solid fa-cloud-arrow-up text-3xl text-gray-400 mb-2"></i>
+                            <p class="text-xs text-gray-300">اسحب أو ارفع ملف</p>
+                            <p class="text-[10px] text-gray-500 mt-1">PDF, TXT, MD, JSON (حد أقصى 10MB)</p>
+                        </label>
+                        
+                        <div id="files-list" class="space-y-2">
+                            <!-- Files rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- ====== Tab: Archive ====== -->
+                    <div id="tab-archive" class="hidden space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-purple-400"></i>
+                                أرشيف المحادثات
+                            </h3>
+                            <button onclick="clearAllArchive()" class="text-red-400 hover:text-red-300 text-xs">مسح الكل</button>
+                        </div>
+                        <input type="text" id="archive-search" oninput="renderArchive()" placeholder="ابحث في المحادثات..." class="w-full bg-black/40 border border-white/10 rounded-md px-3 py-1.5 text-xs text-white">
+                        <div id="archive-list" class="space-y-2">
+                            <!-- Archive items rendered here -->
+                        </div>
+                    </div>
+
+                </div>
+            </aside>
+
+            <!-- ============== Center: Debate Arena ============== -->
+            <main class="flex flex-col h-full overflow-hidden relative bg-gradient-to-br from-purple-900/5 to-pink-900/5">
+                
+                <!-- Arena Top Bar -->
+                <div class="glass-strong px-4 py-3 flex flex-wrap items-center justify-between border-b border-white/5 gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-gray-400">الجولة:</span>
+                            <span id="round-display" class="px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded text-xs font-bold">0/0</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-gray-400">الرسائل:</span>
+                            <span id="msg-count" class="px-2 py-0.5 bg-pink-500/20 text-pink-300 rounded text-xs font-bold">0</span>
+                        </div>
+                        <div id="active-file-indicator" class="hidden items-center gap-1.5 px-2 py-0.5 bg-cyan-500/20 text-cyan-300 rounded text-xs">
+                            <i class="fa-solid fa-paperclip"></i>
+                            <span>ملف مرفق</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <select id="agent-a-select" class="bg-black/40 border border-white/10 rounded-md px-2 py-1 text-xs text-white max-w-[120px]">
+                            <option value="">الوكيل A</option>
+                        </select>
+                        <span class="text-gray-500 text-xs">⚔️</span>
+                        <select id="agent-b-select" class="bg-black/40 border border-white/10 rounded-md px-2 py-1 text-xs text-white max-w-[120px]">
+                            <option value="">الوكيل B</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Messages Stream -->
+                <div id="messages-stream" class="flex-1 overflow-y-auto custom-scroll p-4 lg:p-6 space-y-4">
+                    <!-- Empty State -->
+                    <div id="empty-state" class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto">
+                        <div class="relative w-28 h-28 mb-6">
+                            <div class="absolute inset-0 rounded-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 animate-pulse-slow"></div>
+                            <div class="absolute inset-2 rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center">
+                                <i class="fa-solid fa-people-arrows text-4xl gradient-text"></i>
+                            </div>
+                        </div>
+                        <h2 class="text-xl font-bold mb-2 gradient-text">مرحباً بك في ساحة المناظرات</h2>
+                        <p class="text-sm text-gray-400 leading-relaxed">اختر مزود الخدمة، حدد الوكلاء، اكتب موضوع المناظرة، واترك الذكاء الاصطناعي يدير حواراً مذهلاً.</p>
+                        <div class="mt-6 flex flex-wrap gap-2 justify-center">
+                            <span class="text-[10px] px-2 py-1 glass rounded-full text-gray-400">📄 قراءة PDF</span>
+                            <span class="text-[10px] px-2 py-1 glass rounded-full text-gray-400">🧠 ذاكرة طويلة</span>
+                            <span class="text-[10px] px-2 py-1 glass rounded-full text-gray-400">💾 حفظ دائم</span>
+                            <span class="text-[10px] px-2 py-1 glass rounded-full text-gray-400">🔌 مزودين متعددين</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div id="typing-indicator" class="hidden px-6 py-2 glass border-t border-white/5">
+                    <div class="flex items-center gap-2">
+                        <div class="flex">
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                        </div>
+                        <span id="typing-name" class="text-xs text-gray-400">الوكيل يكتب...</span>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="glass-strong p-4 border-t border-white/5">
+                    <div class="max-w-4xl mx-auto flex items-center gap-2">
+                        <button onclick="attachFileToContext()" class="glass hover:bg-white/5 p-2.5 rounded-lg text-gray-400 hover:text-purple-400 transition" title="إرفاق ملف للسياق">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+                        <input type="text" id="topic-input" class="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" placeholder="اكتب موضوع المناظرة أو سؤالك هنا..." onkeypress="if(event.key==='Enter')startDebate()">
+                        <button id="start-btn" onclick="startDebate()" class="bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-90 px-5 py-2.5 rounded-xl font-medium text-sm transition flex items-center gap-2 btn-glow shadow-lg shadow-purple-500/30">
+                            <i class="fa-solid fa-rocket"></i>
+                            <span class="hidden sm:inline">ابدأ</span>
+                        </button>
+                        <button id="pause-btn" onclick="togglePause()" class="hidden bg-amber-600 hover:bg-amber-500 px-4 py-2.5 rounded-xl text-sm transition" title="إيقاف مؤقت">
+                            <i class="fa-solid fa-pause"></i>
+                        </button>
+                        <button id="stop-btn" onclick="stopDebate()" class="hidden bg-red-600 hover:bg-red-500 px-4 py-2.5 rounded-xl text-sm transition" title="إنهاء">
+                            <i class="fa-solid fa-stop"></i>
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ============== Modal: Add/Edit Agent ============== -->
+    <div id="agent-modal" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-strong w-full max-w-lg rounded-2xl overflow-hidden border border-white/10 max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <h3 id="agent-modal-title" class="text-lg font-bold">إضافة وكيل جديد</h3>
+                <button onclick="closeModal('agent-modal')" class="text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto custom-scroll">
+                <input type="hidden" id="agent-id">
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs text-gray-400 mb-1.5">اسم الوكيل</label>
+                        <input type="text" id="agent-name" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white" placeholder="مثال: الفيلسوف">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1.5">الأيقونة</label>
+                        <input type="text" id="agent-emoji" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-center text-lg" placeholder="🤖" maxlength="2">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1.5">الوصف المختصر</label>
+                    <input type="text" id="agent-desc" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white" placeholder="تخصص أو دور الوكيل في النقاش">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1.5">System Prompt (التعليمات)</label>
+                    <textarea id="agent-prompt" rows="6" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white font-mono custom-scroll" placeholder="اكتب التعليمات التفصيلية التي توجّه سلوك الوكيل..."></textarea>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1.5">Temperature</label>
+                        <input type="number" id="agent-temp" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white" value="0.7" min="0" max="2" step="0.1">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1.5">Max Tokens</label>
+                        <input type="number" id="agent-tokens" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white" value="500" min="50" max="8000">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1.5">اللون</label>
+                        <input type="color" id="agent-color" class="w-full h-10 bg-black/40 border border-white/10 rounded-lg cursor-pointer" value="#7c3aed">
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-2">
+                <button onclick="closeModal('agent-modal')" class="px-4 py-2 rounded-lg text-sm hover:bg-white/5">إلغاء</button>
+                <button onclick="saveAgent()" class="bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-90 px-5 py-2 rounded-lg text-sm font-medium btn-glow">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============== Modal: System Logs ============== -->
+    <div id="logs-modal" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-strong w-full max-w-4xl rounded-2xl overflow-hidden border border-white/10 max-h-[85vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-terminal text-purple-400"></i>
+                    سجل النظام
+                </h3>
+                <button onclick="closeModal('logs-modal')" class="text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div id="logs-output" class="flex-1 p-4 overflow-y-auto custom-scroll bg-black/50 font-mono text-xs space-y-1" style="min-height: 400px;">
+                <div class="text-gray-500">// في انتظار أحداث النظام...</div>
+            </div>
+            <div class="px-6 py-3 border-t border-white/5 flex justify-between items-center">
+                <span class="text-xs text-gray-400">سجل تفصيلي لجميع الطلبات والاستجابات</span>
+                <button onclick="clearLogs()" class="text-xs text-red-400 hover:text-red-300">تفريغ السجل</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============== Modal: Add Prompt Template ============== -->
+    <div id="prompt-modal" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-strong w-full max-w-lg rounded-2xl overflow-hidden border border-white/10">
+            <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <h3 class="text-lg font-bold">إنشاء قالب شخصية</h3>
+                <button onclick="closeModal('prompt-modal')" class="text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-3">
+                <input type="text" id="tpl-name" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white" placeholder="اسم القالب (مثال: الطبيب)">
+                <input type="text" id="tpl-emoji" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-center text-lg" placeholder="🏥" maxlength="2">
+                <textarea id="tpl-prompt" rows="5" class="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white font-mono" placeholder="System Prompt للقالب..."></textarea>
+            </div>
+            <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-2">
+                <button onclick="closeModal('prompt-modal')" class="px-4 py-2 rounded-lg text-sm hover:bg-white/5">إلغاء</button>
+                <button onclick="savePromptTemplate()" class="bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-90 px-5 py-2 rounded-lg text-sm font-medium">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============== PyScript Configuration ============== -->
+    <py-config>
+        packages = ["numpy", "pandas", "scikit-learn", "pypdf"]
+    </py-config>
+
+    <!-- ============== Python Backend Engine ============== -->
+    <py-script>
+import sqlite3
+import base64
+import io
+import json
+import pypdf
+from js import window, document
+from pyodide.ffi import create_proxy
+
+# Database Connection
+db = sqlite3.connect("smart_arena_pro.db", isolation_level=None)
+cur = db.cursor()
+
+def setup_db():
+    cur.execute("""CREATE TABLE IF NOT EXISTS agents (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        description TEXT,
+        system_prompt TEXT NOT NULL,
+        emoji TEXT,
+        color TEXT,
+        temperature REAL DEFAULT 0.7,
+        max_tokens INTEGER DEFAULT 500,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )""")
+    
+    cur.execute("""CREATE TABLE IF NOT EXISTS files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        filename TEXT NOT NULL,
+        content TEXT NOT NULL,
+        size INTEGER,
+        uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )""")
+    
+    cur.execute("""CREATE TABLE IF NOT EXISTS sessions (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        topic TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )""")
+    
+    cur.execute("""CREATE TABLE IF NOT EXISTS messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id TEXT,
+        sender_name TEXT,
+        sender_emoji TEXT,
+        sender_color TEXT,
+        content TEXT,
+        timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )""")
+    
+    cur.execute("""CREATE TABLE IF NOT EXISTS prompt_templates (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        emoji TEXT,
+        system_prompt TEXT NOT NULL
+    )""")
+    
+    # Seed default agents if empty
+    cur.execute("SELECT COUNT(*) FROM agents")
+    if cur.fetchone()[0] == 0:
+        defaults = [
+            ("المحلل الفلسفي", "يفكك الأفكار ويطرح تساؤلات عميقة", "أنت محلل فلسفي عميق. تستخدم منهج الشك المنهجي، تطرح أسئلة وجودية، وتحلل المفاهيم النقدية. أسلوبك تأملي وعميق.", "🧠", "#7c3aed", 0.8, 500),
+            ("الخبير التقني", "يركز على الجوانب التكنولوجية والعلمية", "أنت خبير تقني وذكاء اصطناعي. تحلل الأمور بمنظور علمي وعملي، تستشهد بالإحصائيات والأمثلة التكنولوجية، وتتحدث بلغة دقيقة.", "💻", "#06b6d4", 0.5, 500),
+            ("المحامي المنطقي", "يدافع عن موقفه بحجج قانونية ومنطقية", "أنت محامٍ بارع. تستخدم الحجج المنطقية، الاستشهاد بالأمثلة، والإقناع المتدرج. أسلوبك رسمي ومقنع.", "⚖️", "#dc2626", 0.6, 500),
+            ("المبدع الحر", "يفكر خارج الصندوق بأفكار إبداعية", "أنت مفكر إبداعي حر. لا تخاف من المجازفة، تطرح أفكاراً غير تقليدية، تجمع بين المجالات المختلفة، وتبتكر حلولاً جذرية.", "🎨", "#ec4899", 0.9, 500),
+            ("المحلل الناقد", "يحلل وينتقد بحيادية تامة", "أنت ناقد موضوعي محايد. تقيّم الحجج بعمق، تكشف نقاط الضعف، وتقدم تحليلاً متوازناً. لا تنحاز لأي طرف.", "🔍", "#f59e0b", 0.5, 500)
+        ]
+        cur.executemany("INSERT INTO agents (name, description, system_prompt, emoji, color, temperature, max_tokens) VALUES (?,?,?,?,?,?,?)", defaults)
+    
+    # Seed prompt templates
+    cur.execute("SELECT COUNT(*) FROM prompt_templates")
+    if cur.fetchone()[0] == 0:
+        templates = [
+            ("الطبيب", "🩺", "أنت طبيب خبير. تتحدث بلغة علمية دقيقة، تستشهد بالدراسات الطبية، وتهتم بالصحة والوقاية. أسهّل المصطلحات المعقدة."),
+            ("المؤرخ", "📜", "أنت مؤرخ محترف. تستشهد بالأحداث التاريخية، تحلل من منظور زمني عميق، وتربط الماضي بالحاضر."),
+            ("الاقتصادي", "💰", "أنت خبير اقتصادي. تستخدم الأرقام والإحصائيات، تحلل الأسواق، وتفهم الديناميكيات المالية العالمية."),
+            ("عالم النفس", "🧘", "أنت عالم نفس. تحلل السلوك البشري، الدوافع النفسية، وتقدم رؤى عميقة في علم النفس."),
+            ("المستثمر", "📈", "أنت مستثمر ذكي. تحلل الفرص الاستثمارية، المخاطر، والعوائد. تتحدث بلغة الأعمال والأسواق."),
+            ("الكاتب", "✍️", "أنت كاتب مبدع. تستخدم لغة غنية، صوراً بلاغية، وأسلوباً ساحراً. تكتب بقلم رشيق ومؤثر."),
+            ("المعلم", "🎓", "أنت معلم صبور. تشرح بطريقة مبسطة، تستخدم التشبيهات، وتتدرج في إيصال المعلومة."),
+            ("المهندس", "⚙️", "أنت مهندس محترف. تفكر بمنهجية، تحلل المشكلات تقنياً، وتقدم حلولاً عملية ومبتكرة.")
+        ]
+        cur.executemany("INSERT INTO prompt_templates (name, emoji, system_prompt) VALUES (?,?,?)", templates)
+
+setup_db()
+
+# ====== Backend API Functions ======
+def get_agents():
+    cur.execute("SELECT id, name, description, system_prompt, emoji, color, temperature, max_tokens FROM agents ORDER BY id")
+    rows = cur.fetchall()
+    return json.dumps([{"id":r[0],"name":r[1],"description":r[2],"system_prompt":r[3],"emoji":r[4],"color":r[5],"temperature":r[6],"max_tokens":r[7]} for r in rows])
+
+def save_agent(agent_id, name, desc, prompt, emoji, color, temp, tokens):
+    if agent_id and int(agent_id) > 0:
+        cur.execute("UPDATE agents SET name=?, description=?, system_prompt=?, emoji=?, color=?, temperature=?, max_tokens=? WHERE id=?", 
+                    (name, desc, prompt, emoji, color, float(temp), int(tokens), int(agent_id)))
+    else:
+        cur.execute("INSERT INTO agents (name, description, system_prompt, emoji, color, temperature, max_tokens) VALUES (?,?,?,?,?,?,?)",
+                    (name, desc, prompt, emoji, color, float(temp), int(tokens)))
+    return True
+
+def delete_agent(agent_id):
+    cur.execute("DELETE FROM agents WHERE id=?", (int(agent_id),))
+    return True
+
+def process_uploaded_file(b64_data, filename):
+    try:
+        if filename.lower().endswith('.pdf'):
+            raw = base64.b64decode(b64_data)
+            reader = pypdf.PdfReader(io.BytesIO(raw))
+            text = ""
+            for i, page in enumerate(reader.pages):
+                page_text = page.extract_text()
+                if page_text:
+                    text += f"\n[صفحة {i+1}]\n{page_text}\n"
+            size = len(text)
+        else:
+            text = base64.b64decode(b64_data).decode('utf-8', errors='ignore')
+            size = len(text)
+        
+        cur.execute("INSERT INTO files (filename, content, size) VALUES (?,?,?)", (filename, text, size))
+        return json.dumps({"status":"success","size":size,"preview":text[:500]})
+    except Exception as e:
+        return json.dumps({"status":"error","message":str(e)})
+
+def get_files():
+    cur.execute("SELECT id, filename, size, uploaded_at FROM files ORDER BY uploaded_at DESC")
+    return json.dumps([{"id":r[0],"filename":r[1],"size":r[2],"uploaded_at":r[3]} for r in rows] if False else [{"id":r[0],"filename":r[1],"size":r[2],"uploaded_at":r[3]} for r in cur.fetchall()])
+
+def get_file_content(file_id):
+    cur.execute("SELECT content FROM files WHERE id=?", (int(file_id),))
+    row = cur.fetchone()
+    return row[0] if row else ""
+
+def delete_file(file_id):
+    cur.execute("DELETE FROM files WHERE id=?", (int(file_id),))
+    return True
+
+def get_all_files_context():
+    cur.execute("SELECT filename, content FROM files")
+    rows = cur.fetchall()
+    context = ""
+    for r in rows:
+        context += f"\n=== مستند: {r[0]} ===\n{r[1][:3000]}\n"
+    return context
+
+def create_session(session_id, title, topic):
+    cur.execute("INSERT OR REPLACE INTO sessions (id, title, topic) VALUES (?,?,?)", (session_id, title, topic))
+    return True
+
+def log_message(session_id, sender, emoji, color, content):
+    cur.execute("INSERT INTO messages (session_id, sender_name, sender_emoji, sender_color, content) VALUES (?,?,?,?,?)",
+                (session_id, sender, emoji, color, content))
+    return True
+
+def get_sessions():
+    cur.execute("SELECT id, title, created_at FROM sessions ORDER BY created_at DESC")
+    return json.dumps([{"id":r[0],"title":r[1],"created_at":r[2]} for r in cur.fetchall()])
+
+def get_session_messages(session_id):
+    cur.execute("SELECT sender_name, sender_emoji, sender_color, content FROM messages WHERE session_id=? ORDER BY id", (session_id,))
+    return json.dumps([{"sender_name":r[0],"sender_emoji":r[1],"sender_color":r[2],"content":r[3]} for r in cur.fetchall()])
+
+def wipe_sessions():
+    cur.execute("DELETE FROM messages")
+    cur.execute("DELETE FROM sessions")
+    return True
+
+def get_templates():
+    cur.execute("SELECT id, name, emoji, system_prompt FROM prompt_templates")
+    return json.dumps([{"id":r[0],"name":r[1],"emoji":r[2],"system_prompt":r[3]} for r in cur.fetchall()])
+
+def save_template(name, emoji, prompt):
+    cur.execute("INSERT INTO prompt_templates (name, emoji, system_prompt) VALUES (?,?,?)", (name, emoji, prompt))
+    return True
+
+def delete_template(tpl_id):
+    cur.execute("DELETE FROM prompt_templates WHERE id=?", (int(tpl_id),))
+    return True
+
+# Register functions to JavaScript
+window.py_get_agents = create_proxy(get_agents)
+window.py_save_agent = create_proxy(save_agent)
+window.py_delete_agent = create_proxy(delete_agent)
+window.py_process_file = create_proxy(process_uploaded_file)
+window.py_get_files = create_proxy(get_files)
+window.py_get_file_content = create_proxy(get_file_content)
+window.py_delete_file = create_proxy(delete_file)
+window.py_get_all_files_context = create_proxy(get_all_files_context)
+window.py_create_session = create_proxy(create_session)
+window.py_log_message = create_proxy(log_message)
+window.py_get_sessions = create_proxy(get_sessions)
+window.py_get_session_messages = create_proxy(get_session_messages)
+window.py_wipe_sessions = create_proxy(wipe_sessions)
+window.py_get_templates = create_proxy(get_templates)
+window.py_save_template = create_proxy(save_template)
+window.py_delete_template = create_proxy(delete_template)
+
+# App is ready
+document.getElementById("loader-progress").style.width = "100%"
+document.getElementById("loader-msg").innerText = "جاهز للاستخدام!"
+setTimeout(lambda: window.bootApp(), 500)
+    </py-script>
+
+    <!-- ============== Main JavaScript Application ============== -->
+    <script>
+    // ===== Global State Management =====
+    const APP = {
+        // Provider configurations (OpenAI compatible)
+        providers: [
+            { id: 'openai', name: 'OpenAI', url: 'https://api.openai.com/v1', defaultModel: 'gpt-4o-mini', icon: 'fa-openai', color: '#10a37f' },
+            { id: 'openrouter', name: 'OpenRouter', url: 'https://openrouter.ai/api/v1', defaultModel: 'anthropic/claude-3.5-sonnet', icon: 'fa-route', color: '#6366f1' },
+            { id: 'ollama', name: 'Ollama', url: 'http://localhost:11434/v1', defaultModel: 'llama3.1', icon: 'fa-server', color: '#f59e0b' },
+            { id: 'lmstudio', name: 'LM Studio', url: 'http://localhost:1234/v1', defaultModel: 'local-model', icon: 'fa-microchip', color: '#8b5cf6' },
+            { id: 'localai', name: 'LocalAI', url: 'http://localhost:8080/v1', defaultModel: 'gpt-4', icon: 'fa-network-wired', color: '#06b6d4' },
+            { id: 'vllm', name: 'vLLM', url: 'http://localhost:8000/v1', defaultModel: 'meta-llama/Llama-2-7b', icon: 'fa-bolt', color: '#ef4444' },
+            { id: 'fastchat', name: 'FastChat', url: 'http://localhost:7860/v1', defaultModel: 'vicuna-7b', icon: 'fa-comments', color: '#ec4899' },
+            { id: 'custom', name: 'مخصص', url: '', defaultModel: '', icon: 'fa-cog', color: '#64748b' }
+        ],
+        
+        // Runtime state
+        state: {
+            activeProvider: 'openai',
+            apiUrl: 'https://api.openai.com/v1',
+            apiKey: '',
+            apiModel: 'gpt-4o-mini',
+            agents: [],
+            files: [],
+            templates: [],
+            currentSessionId: null,
+            currentTopic: '',
+            isDebating: false,
+            isPaused: false,
+            currentRound: 0,
+            maxRounds: 6,
+            responseDelay: 1500,
+            debateContext: [],
+            attachedFileId: null
+        }
+    };
+
+    // ===== Boot Application =====
+    window.bootApp = function() {
+        // Hide loader, show app
+        document.getElementById('py-loader').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        
+        // Initialize
+        loadSettings();
+        renderProviders();
+        refreshAllData();
+        testConnection();
+        
+        addLog('✅', 'تم تشغيل النظام بنجاح. قاعدة البيانات SQLite جاهزة.');
+    };
+
+    // ===== Settings Persistence =====
+    function loadSettings() {
+        const saved = localStorage.getItem('arena_pro_settings');
+        if (saved) {
+            const s = JSON.parse(saved);
+            APP.state.activeProvider = s.provider || 'openai';
+            APP.state.apiUrl = s.url || '';
+            APP.state.apiKey = s.key || '';
+            APP.state.apiModel = s.model || '';
+        }
+        document.getElementById('api-url').value = APP.state.apiUrl;
+        document.getElementById('api-key').value = APP.state.apiKey;
+        document.getElementById('api-model').value = APP.state.apiModel;
+    }
+
+    function saveSettings() {
+        APP.state.apiUrl = document.getElementById('api-url').value.trim();
+        APP.state.apiKey = document.getElementById('api-key').value.trim();
+        APP.state.apiModel = document.getElementById('api-model').value.trim();
+        
+        localStorage.setItem('arena_pro_settings', JSON.stringify({
+            provider: APP.state.activeProvider,
+            url: APP.state.apiUrl,
+            key: APP.state.apiKey,
+            model: APP.state.apiModel
+        }));
+    }
+
+    // Auto-save on input
+    ['api-url', 'api-key', 'api-model'].forEach(id => {
+        document.getElementById(id).addEventListener('input', saveSettings);
+    });
+
+    // ===== Provider Management =====
+    function renderProviders() {
+        const container = document.getElementById('providers-list');
+        container.innerHTML = APP.providers.map(p => `
+            <div onclick="selectProvider('${p.id}')" class="provider-card glass rounded-lg p-3 cursor-pointer text-center ${APP.state.activeProvider === p.id ? 'active' : ''}" data-provider="${p.id}">
+                <i class="fa-brands ${p.icon} text-lg mb-1" style="color: ${p.color}"></i>
+                <p class="text-[10px] text-gray-300 font-medium">${p.name}</p>
+            </div>
+        `).join('');
+    }
+
+    function selectProvider(providerId) {
+        const provider = APP.providers.find(p => p.id === providerId);
+        if (!provider) return;
+        
+        APP.state.activeProvider = providerId;
+        APP.state.apiUrl = provider.url;
+        APP.state.apiModel = provider.defaultModel;
+        
+        document.getElementById('api-url').value = provider.url;
+        document.getElementById('api-model').value = provider.defaultModel;
+        
+        saveSettings();
+        renderProviders();
+        testConnection();
+        
+        addLog('🔌', `تم اختيار مزود: ${provider.name}`);
+    }
+
+    // ===== Connection Testing =====
+    async function testConnection() {
+        const dot = document.getElementById('status-dot');
+        const text = document.getElementById('status-text');
+        
+        dot.className = 'w-2 h-2 rounded-full bg-yellow-400 animate-pulse';
+        text.textContent = 'جاري الفحص...';
+        
+        if (!APP.state.apiUrl) {
+            dot.className = 'w-2 h-2 rounded-full bg-gray-500';
+            text.textContent = 'غير مُعد';
+            return;
+        }
+        
+        try {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 8000);
+            
+            const res = await fetch(`${APP.state.apiUrl}/models`, {
+                method: 'GET',
+                headers: { 'Authorization': `Bearer ${APP.state.apiKey}` },
+                signal: controller.signal
+            });
+            
+            clearTimeout(timeout);
+            
+            if (res.ok) {
+                dot.className = 'w-2 h-2 rounded-full bg-green-400';
+                text.textContent = 'متصل ✓';
+                addLog('✅', `نجح الاتصال بـ ${APP.state.apiUrl}`);
+            } else if (res.status === 401) {
+                dot.className = 'w-2 h-2 rounded-full bg-orange-400';
+                text.textContent = 'مفتاح خاطئ';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-red-400';
+                text.textContent = `خطأ ${res.status}`;
+            }
+        } catch (err) {
+            if (err.name === 'AbortError') {
+                dot.className = 'w-2 h-2 rounded-full bg-red-400';
+                text.textContent = 'انتهت المهلة';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-red-400';
+                text.textContent = 'فشل الاتصال';
+            }
+        }
+    }
+
+    // ===== Data Refresh =====
+    function refreshAllData() {
+        refreshAgents();
+        refreshFiles();
+        refreshTemplates();
+        refreshArchive();
+    }
+
+    function refreshAgents() {
+        try {
+            const data = JSON.parse(window.py_get_agents());
+            APP.state.agents = data;
+            renderAgents();
+            updateAgentSelectors();
+        } catch (e) {
+            addLog('❌', 'خطأ في تحميل الوكلاء: ' + e.message);
+        }
+    }
+
+    function refreshFiles() {
+        try {
+            const data = JSON.parse(window.py_get_files());
+            APP.state.files = data;
+            renderFiles();
+        } catch (e) {
+            addLog('❌', 'خطأ في تحميل الملفات: ' + e.message);
+        }
+    }
+
+    function refreshTemplates() {
+        try {
+            const data = JSON.parse(window.py_get_templates());
+            APP.state.templates = data;
+            renderTemplates();
+        } catch (e) {
+            addLog('❌', 'خطأ في تحميل القوالب: ' + e.message);
+        }
+    }
+
+    function refreshArchive() {
+        try {
+            const data = JSON.parse(window.py_get_sessions());
+            APP.state.archive = data;
+            renderArchive();
+        } catch (e) {
+            addLog('❌', 'خطأ في تحميل الأرشيف: ' + e.message);
+        }
+    }
+
+    // ===== Render Functions =====
+    function renderAgents() {
+        const search = (document.getElementById('agent-search')?.value || '').toLowerCase();
+        const filtered = APP.state.agents.filter(a => a.name.toLowerCase().includes(search) || (a.description || '').toLowerCase().includes(search));
+        
+        const container = document.getElementById('agents-list');
+        if (filtered.length === 0) {
+            container.innerHTML = '<p class="text-center text-xs text-gray-500 py-4">لا يوجد وكلاء</p>';
+            return;
+        }
+        
+        container.innerHTML = filtered.map(a => `
+            <div class="glass rounded-xl p-3 hover:border-purple-500/30 transition group">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0" style="background: ${a.color}20; border: 1px solid ${a.color}50">
+                        ${a.emoji || '🤖'}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-xs font-bold text-white truncate">${a.name}</h4>
+                            <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                                <button onclick='editAgent(${JSON.stringify(a).replace(/'/g, "&#39;")})' class="text-gray-400 hover:text-purple-400 p-1">
+                                    <i class="fa-solid fa-pen text-[10px]"></i>
+                                </button>
+                                <button onclick="deleteAgent(${a.id})" class="text-gray-400 hover:text-red-400 p-1">
+                                    <i class="fa-solid fa-trash text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-gray-400 truncate mt-0.5">${a.description || '—'}</p>
+                        <div class="flex items-center gap-2 mt-2 text-[9px]">
+                            <span class="px-1.5 py-0.5 bg-black/40 rounded text-gray-500">T:${a.temperature}</span>
+                            <span class="px-1.5 py-0.5 bg-black/40 rounded text-gray-500">Max:${a.max_tokens}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function updateAgentSelectors() {
+        const selA = document.getElementById('agent-a-select');
+        const selB = document.getElementById('agent-b-select');
+        const options = APP.state.agents.map(a => `<option value="${a.id}">${a.emoji || '🤖'} ${a.name}</option>`).join('');
+        selA.innerHTML = '<option value="">اختر A</option>' + options;
+        selB.innerHTML = '<option value="">اختر B</option>' + options;
+        if (APP.state.agents.length > 0) selA.value = APP.state.agents[0].id;
+        if (APP.state.agents.length > 1) selB.value = APP.state.agents[1].id;
+    }
+
+    function renderFiles() {
+        const container = document.getElementById('files-list');
+        if (APP.state.files.length === 0) {
+            container.innerHTML = '<p class="text-center text-xs text-gray-500 py-4">لا توجد ملفات مرفوعة</p>';
+            return;
+        }
+        container.innerHTML = APP.state.files.map(f => `
+            <div class="glass rounded-lg p-3 flex items-center gap-3">
+                <i class="fa-solid fa-file-lines text-purple-400"></i>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs text-white truncate">${f.filename}</p>
+                    <p class="text-[10px] text-gray-500">${(f.size/1024).toFixed(1)} KB · ${f.uploaded_at}</p>
+                </div>
+                <button onclick="attachFile(${f.id})" class="text-cyan-400 hover:text-cyan-300 p-1" title="إرفاق للسياق">
+                    <i class="fa-solid fa-paperclip text-xs"></i>
+                </button>
+                <button onclick="deleteFile(${f.id})" class="text-red-400 hover:text-red-300 p-1">
+                    <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+            </div>
+        `).join('');
+    }
+
+    function renderTemplates() {
+        const container = document.getElementById('prompts-list');
+        container.innerHTML = APP.state.templates.map(t => `
+            <div class="glass rounded-lg p-3 hover:border-purple-500/30 transition">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">${t.emoji || '📝'}</span>
+                        <h4 class="text-xs font-bold text-white">${t.name}</h4>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="applyTemplate(${t.id})" class="text-xs bg-purple-600 hover:bg-purple-500 px-2 py-0.5 rounded">+ إضافة كوكيل</button>
+                        <button onclick="deleteTemplate(${t.id})" class="text-gray-400 hover:text-red-400 p-1">
+                            <i class="fa-solid fa-times text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-1 line-clamp-2">${t.system_prompt.substring(0, 100)}...</p>
+            </div>
+        `).join('');
+    }
+
+    function renderArchive() {
+        const search = (document.getElementById('archive-search')?.value || '').toLowerCase();
+        const filtered = (APP.state.archive || []).filter(s => s.title.toLowerCase().includes(search));
+        const container = document.getElementById('archive-list');
+        if (filtered.length === 0) {
+            container.innerHTML = '<p class="text-center text-xs text-gray-500 py-4">لا توجد محادثات مؤرشفة</p>';
+            return;
+        }
+        container.innerHTML = filtered.map(s => `
+            <div onclick="openSession('${s.id}')" class="glass rounded-lg p-3 cursor-pointer hover:border-purple-500/30 transition group">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold text-white truncate flex-1">${s.title}</h4>
+                    <i class="fa-solid fa-chevron-left text-gray-500 group-hover:text-purple-400 text-[10px]"></i>
+                </div>
+                <p class="text-[10px] text-gray-500 mt-1">${s.created_at}</p>
+            </div>
+        `).join('');
+    }
+
+    // ===== Tab Navigation =====
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('tab-active');
+            btn.classList.add('text-gray-400');
+        });
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('tab-active');
+        document.querySelector(`[data-tab="${tabName}"]`).classList.remove('text-gray-400');
+        
+        document.querySelectorAll('[id^="tab-"]').forEach(el => {
+            if (el.id.startsWith('tab-') && !el.classList.contains('tab-btn')) {
+                el.classList.add('hidden');
+            }
+        });
+        document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    }
+
+    // ===== Modal Management =====
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function toggleKeyVisibility() {
+        const inp = document.getElementById('api-key');
+        const icon = document.getElementById('eye-icon');
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            icon.className = 'fa-solid fa-eye-slash';
+        } else {
+            inp.type = 'password';
+            icon.className = 'fa-solid fa-eye';
+        }
+    }
+
+    // ===== Agent CRUD =====
+    function openAgentModal() {
+        document.getElementById('agent-id').value = '';
+        document.getElementById('agent-name').value = '';
+        document.getElementById('agent-emoji').value = '🤖';
+        document.getElementById('agent-desc').value = '';
+        document.getElementById('agent-prompt').value = '';
+        document.getElementById('agent-temp').value = '0.7';
+        document.getElementById('agent-tokens').value = '500';
+        document.getElementById('agent-color').value = '#7c3aed';
+        document.getElementById('agent-modal-title').textContent = 'إضافة وكيل جديد';
+        openModal('agent-modal');
+    }
+
+    function editAgent(agent) {
+        document.getElementById('agent-id').value = agent.id;
+        document.getElementById('agent-name').value = agent.name;
+        document.getElementById('agent-emoji').value = agent.emoji;
+        document.getElementById('agent-desc').value = agent.description;
+        document.getElementById('agent-prompt').value = agent.system_prompt;
+        document.getElementById('agent-temp').value = agent.temperature;
+        document.getElementById('agent-tokens').value = agent.max_tokens;
+        document.getElementById('agent-color').value = agent.color;
+        document.getElementById('agent-modal-title').textContent = 'تعديل الوكيل';
+        openModal('agent-modal');
+    }
+
+    function saveAgent() {
+        const id = document.getElementById('agent-id').value;
+        const name = document.getElementById('agent-name').value.trim();
+        const prompt = document.getElementById('agent-prompt').value.trim();
+        
+        if (!name || !prompt) {
+            alert('يرجى تعبئة الاسم والتعليمات');
+            return;
+        }
+        
+        window.py_save_agent(
+            id || 0,
+            name,
+            document.getElementById('agent-desc').value.trim(),
+            prompt,
+            document.getElementById('agent-emoji').value || '🤖',
+            document.getElementById('agent-color').value,
+            document.getElementById('agent-temp').value,
+            document.getElementById('agent-tokens').value
+        );
+        
+        closeModal('agent-modal');
+        refreshAgents();
+        addLog('✅', `تم حفظ الوكيل: ${name}`);
+    }
+
+    function deleteAgent(id) {
+        if (!confirm('حذف هذا الوكيل؟')) return;
+        window.py_delete_agent(id);
+        refreshAgents();
+        addLog('🗑️', 'تم حذف الوكيل');
+    }
+
+    // ===== Prompt Templates =====
+    function openPromptModal() {
+        document.getElementById('tpl-name').value = '';
+        document.getElementById('tpl-emoji').value = '';
+        document.getElementById('tpl-prompt').value = '';
+        openModal('prompt-modal');
+    }
+
+    function savePromptTemplate() {
+        const name = document.getElementById('tpl-name').value.trim();
+        const prompt = document.getElementById('tpl-prompt').value.trim();
+        if (!name || !prompt) return alert('يرجى تعبئة الحقول');
+        
+        window.py_save_template(name, document.getElementById('tpl-emoji').value || '📝', prompt);
+        closeModal('prompt-modal');
+        refreshTemplates();
+        addLog('✅', `تم حفظ القالب: ${name}`);
+    }
+
+    function applyTemplate(id) {
+        const tpl = APP.state.templates.find(t => t.id === id);
+        if (!tpl) return;
+        window.py_save_agent(0, tpl.name, '', tpl.system_prompt, tpl.emoji, '#7c3aed', 0.7, 500);
+        refreshAgents();
+        addLog('✨', `تم إضافة ${tpl.name} كوكيل جديد`);
+    }
+
+    function deleteTemplate(id) {
+        if (!confirm('حذف هذا القالب؟')) return;
+        window.py_delete_template(id);
+        refreshTemplates();
+    }
+
+    // ===== File Management =====
+    async function handleFileUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024) return alert('الملف كبير جداً (الحد 10MB)');
+        
+        addLog('📤', `جاري رفع: ${file.name}...`);
+        
+        const reader = new FileReader();
+        reader.onload = function() {
+            const b64 = arrayBufferToBase64(this.result);
+            const result = JSON.parse(window.py_process_file(b64, file.name));
+            
+            if (result.status === 'success') {
+                addLog('✅', `تم معالجة الملف: ${file.name} (${(result.size/1024).toFixed(1)}KB)`);
+                refreshFiles();
+            } else {
+                addLog('❌', 'فشل المعالجة: ' + result.message);
+            }
+        };
+        
+        if (file.name.toLowerCase().endsWith('.pdf')) {
+            reader.readAsArrayBuffer(file);
+        } else {
+            reader.readAsText(file);
+        }
+    }
+
+    function arrayBufferToBase64(buffer) {
+        let binary = '';
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.byteLength; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+    }
+
+    function deleteFile(id) {
+        if (!confirm('حذف هذا الملف؟')) return;
+        window.py_delete_file(id);
+        if (APP.state.attachedFileId === id) {
+            APP.state.attachedFileId = null;
+            document.getElementById('active-file-indicator').classList.add('hidden');
+        }
+        refreshFiles();
+    }
+
+    function attachFile(id) {
+        APP.state.attachedFileId = id;
+        const file = APP.state.files.find(f => f.id === id);
+        document.getElementById('active-file-indicator').classList.remove('hidden');
+        document.getElementById('active-file-indicator').classList.add('flex');
+        addLog('📎', `تم إرفاق الملف للسياق: ${file.filename}`);
+    }
+
+    function attachFileToContext() {
+        if (APP.state.files.length === 0) {
+            alert('لا توجد ملفات. ارفع ملفاً أولاً من تبويب الملفات.');
+            return;
+        }
+        // Use last file
+        attachFile(APP.state.files[APP.state.files.length - 1].id);
+        switchTab('provider');
+    }
+
+    // ===== Archive =====
+    function openSession(sessionId) {
+        const messages = JSON.parse(window.py_get_session_messages(sessionId));
+        APP.state.currentSessionId = sessionId;
+        
+        clearMessages();
+        messages.forEach(m => appendMessage(m.sender_name, m.sender_emoji, m.sender_color, m.content, false));
+        addLog('📂', `تم فتح جلسة من الأرشيف`);
+    }
+
+    function clearAllArchive() {
+        if (!confirm('حذف جميع المحادثات المؤرشفة نهائياً؟')) return;
+        window.py_wipe_sessions();
+        refreshArchive();
+        addLog('🗑️', 'تم مسح الأرشيف');
+    }
+
+    // ===== Core Debate System =====
+    function clearMessages() {
+        document.getElementById('messages-stream').innerHTML = '';
+    }
+
+    function startDebate() {
+        const topic = document.getElementById('topic-input').value.trim();
+        if (!topic) return alert('يرجى كتابة موضوع المناظرة');
+        
+        const agentAId = parseInt(document.getElementById('agent-a-select').value);
+        const agentBId = parseInt(document.getElementById('agent-b-select').value);
+        
+        if (!agentAId || !agentBId) return alert('يرجى اختيار الوكلاء');
+        if (agentAId === agentBId) return alert('يجب اختيار وكيلين مختلفين');
+        
+        if (!APP.state.apiKey && !APP.state.apiUrl.includes('localhost')) {
+            if (!confirm('لم يتم تعيين مفتاح API. متابعة؟')) return;
+        }
+        
+        // Setup
+        APP.state.isDebating = true;
+        APP.state.isPaused = false;
+        APP.state.currentRound = 0;
+        APP.state.maxRounds = parseInt(document.getElementById('rounds-count').value) || 6;
+        APP.state.responseDelay = (parseFloat(document.getElementById('response-delay').value) || 1.5) * 1000;
+        APP.state.currentTopic = topic;
+        APP.state.currentSessionId = 'sess_' + Date.now();
+        APP.state.debateContext = [];
+        
+        // Get agents
+        const agentA = APP.state.agents.find(a => a.id === agentAId);
+        const agentB = APP.state.agents.find(a => a.id === agentBId);
+        APP.state.currentAgents = [agentA, agentB];
+        
+        // Save session
+        window.py_create_session(APP.state.currentSessionId, `مناظرة: ${topic.substring(0, 50)}`, topic);
+        
+        // UI
+        clearMessages();
+        document.getElementById('round-display').textContent = `0/${APP.state.maxRounds}`;
+        document.getElementById('msg-count').textContent = '0';
+        document.getElementById('start-btn').classList.add('hidden');
+        document.getElementById('pause-btn').classList.remove('hidden');
+        document.getElementById('stop-btn').classList.remove('hidden');
+        
+        // Add user topic
+        appendMessage('المستخدم', '👤', '#8b5cf6', topic, true);
+        window.py_log_message(APP.state.currentSessionId, 'المستخدم', '👤', '#8b5cf6', topic);
+        
+        // Build context with files
+        let contextInput = topic;
+        if (APP.state.attachedFileId) {
+            const fileContent = window.py_get_file_content(APP.state.attachedFileId);
+            contextInput += `\n\n=== محتوى المستند المرفق ===\n${fileContent}\n=== نهاية المستند ===`;
+        } else {
+            const allFilesContext = window.py_get_all_files_context();
+            if (allFilesContext) {
+                contextInput += `\n\n=== المستندات المرفقة كمرجع ===\n${allFilesContext}\n=== نهاية المستندات ===`;
+            }
+        }
+        
+        APP.state.debateContext.push({ role: 'user', content: contextInput });
+        
+        // Start loop
+        runDebateLoop();
+        addLog('🚀', `بدأت المناظرة: ${topic.substring(0, 60)}...`);
+    }
+
+    async function runDebateLoop() {
+        let activeIdx = 0;
+        
+        while (APP.state.isDebating && APP.state.currentRound < APP.state.maxRounds) {
+            // Handle pause
+            while (APP.state.isPaused && APP.state.isDebating) {
+                await sleep(500);
+            }
+            if (!APP.state.isDebating) break;
+            
+            const agent = APP.state.currentAgents[activeIdx];
+            
+            // Show typing
+            document.getElementById('typing-name').textContent = `${agent.name} يكتب...`;
+            document.getElementById('typing-indicator').classList.remove('hidden');
+            
+            const response = await callAPI(agent);
+            
+            document.getElementById('typing-indicator').classList.add('hidden');
+            
+            if (response) {
+                appendMessage(agent.name, agent.emoji, agent.color, response, true);
+                window.py_log_message(APP.state.currentSessionId, agent.name, agent.emoji, agent.color, response);
+                
+                APP.state.debateContext.push({ 
+                    role: 'assistant', 
+                    content: `[${agent.name}]: ${response}` 
+                });
+                
+                APP.state.currentRound++;
+                document.getElementById('round-display').textContent = `${APP.state.currentRound}/${APP.state.maxRounds}`;
+                
+                activeIdx = 1 - activeIdx; // Switch agent
+            } else {
+                addLog('⚠️', 'فشل تلقي الرد، إعادة المحاولة...', true);
+                await sleep(3000);
+            }
+            
+            await sleep(APP.state.responseDelay);
+        }
+        
+        stopDebate();
+        refreshArchive();
+    }
+
+    async function callAPI(agent) {
+        const systemPrompt = `${agent.system_prompt}\n\nأنت تشارك في مناظرة فكرية. التزم بشخصيتك، قدّم حججاً قوية، لا تكرر ما قيل، بل حلل وانتقد. أسلوبك: ${agent.description || agent.name}.`;
+        
+        const messages = [
+            { role: 'system', content: systemPrompt },
+            ...APP.state.debateContext
+        ];
+        
+        const startTime = Date.now();
+        addLog('📡', `طلب API للنموذج: ${APP.state.apiModel}`);
+        
+        try {
+            const response = await fetch(`${APP.state.apiUrl}/chat/completions`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${APP.state.apiKey}`
+                },
+                body: JSON.stringify({
+                    model: APP.state.apiModel,
+                    messages: messages,
+                    temperature: agent.temperature || 0.7,
+                    max_tokens: agent.max_tokens || 500,
+                    stream: false
+                })
+            });
+            
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errText.substring(0, 200)}`);
+            }
+            
+            const data = await response.json();
+            const text = data.choices?.[0]?.message?.content || '';
+            const duration = Date.now() - startTime;
+            const tokens = data.usage?.total_tokens || '?';
+            
+            addLog('✅', `استجابة ${agent.name} (${duration}ms, ${tokens} tokens)`);
+            return text;
+        } catch (err) {
+            addLog('❌', `خطأ API: ${err.message}`, true);
+            return null;
+        }
+    }
+
+    function appendMessage(sender, emoji, color, content, log = true) {
+        const stream = document.getElementById('messages-stream');
+        const emptyState = document.getElementById('empty-state');
+        if (emptyState) emptyState.remove();
+        
+        const div = document.createElement('div');
+        div.className = 'msg-bubble flex gap-3 p-4 rounded-2xl glass border border-white/5';
+        div.style.borderRight = `3px solid ${color}`;
+        
+        // Render markdown safely
+        const html = marked.parse(content || '');
+        
+        div.innerHTML = `
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0" style="background: ${color}20; border: 1px solid ${color}50">
+                ${emoji}
+            </div>
+            <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold" style="color: ${color}">${sender}</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] text-gray-500">${new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</span>
+                        <button onclick='copyMessage(this, ${JSON.stringify(content).replace(/'/g, "&#39;")})' class="text-gray-500 hover:text-purple-400 text-[10px]">
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="prose prose-invert prose-sm text-sm text-gray-200 leading-relaxed max-w-none break-words">
+                    ${html}
+                </div>
+            </div>
+        `;
+        
+        stream.appendChild(div);
+        stream.scrollTop = stream.scrollHeight;
+        
+        // Highlight code blocks
+        div.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+        
+        if (log) {
+            const count = parseInt(document.getElementById('msg-count').textContent) + 1;
+            document.getElementById('msg-count').textContent = count;
+        }
+    }
+
+    function copyMessage(btn, content) {
+        navigator.clipboard.writeText(content).then(() => {
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+            setTimeout(() => btn.innerHTML = orig, 1500);
+        });
+    }
+
+    // ===== Debate Control =====
+    function togglePause() {
+        APP.state.isPaused = !APP.state.isPaused;
+        const btn = document.getElementById('pause-btn');
+        if (APP.state.isPaused) {
+            btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+            btn.className = 'bg-emerald-600 hover:bg-emerald-500 px-4 py-2.5 rounded-xl text-sm transition';
+            addLog('⏸️', 'تم إيقاف المناظرة مؤقتاً');
+        } else {
+            btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+            btn.className = 'bg-amber-600 hover:bg-amber-500 px-4 py-2.5 rounded-xl text-sm transition';
+            addLog('▶️', 'تم استئناف المناظرة');
+        }
+    }
+
+    function stopDebate() {
+        APP.state.isDebating = false;
+        APP.state.isPaused = false;
+        document.getElementById('start-btn').classList.remove('hidden');
+        document.getElementById('pause-btn').classList.add('hidden');
+        document.getElementById('stop-btn').classList.add('hidden');
+        document.getElementById('typing-indicator').classList.add('hidden');
+        if (APP.state.currentSessionId) {
+            addLog('🏁', 'انتهت المناظرة وحُفظت في الأرشيف');
+        }
+        refreshArchive();
+    }
+
+    // ===== Export =====
+    function exportSession() {
+        if (APP.state.debateContext.length === 0) return alert('لا توجد رسائل للتصدير');
+        
+        let text = `=== مناظرة: ${APP.state.currentTopic} ===\n`;
+        text += `التاريخ: ${new Date().toLocaleString('ar-EG')}\n\n`;
+        APP.state.debateContext.forEach(m => {
+            text += `[${m.role}]:\n${m.content}\n\n---\n\n`;
+        });
+        
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `debate-${Date.now()}.txt`;
+        a.click();
+    }
+
+    // ===== Logs System =====
+    function addLog(icon, message, isError = false) {
+        const container = document.getElementById('logs-output');
+        const div = document.createElement('div');
+        div.className = isError ? 'text-red-400' : 'text-gray-300';
+        div.innerHTML = `<span class="text-gray-500">${new Date().toLocaleTimeString()}</span> ${icon} ${message}`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+        
+        // Console
+        if (isError) console.error(message);
+        else console.log(message);
+    }
+
+    function clearLogs() {
+        document.getElementById('logs-output').innerHTML = '<div class="text-gray-500">// تم تفراغ السجل</div>';
+    }
+
+    // ===== Utilities =====
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+    </script>
+</body>
+</html>
